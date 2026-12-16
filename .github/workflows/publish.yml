@@ -23,21 +23,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Read what phones have now
         run: curl -fsSL "${{ steps.pages.outputs.base_url }}/manifest.json" -o "$RUNNER_TEMP/previous.json" || echo null > "$RUNNER_TEMP/previous.json"
       - name: Check the books
         run: node scripts/validate.mjs . --previous "$RUNNER_TEMP/previous.json"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: .
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Tell phones
         env:
           FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
