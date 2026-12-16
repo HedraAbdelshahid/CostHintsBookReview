@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dropback · Publish a book</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0B0D0C);--s2:light-dark(#F3F4F1,#1A1D1B);--line:light-dark(#E8EAE6,#2A2E2B);--ink:light-dark(#0B0D0C,#F2F3F0);--mute:light-dark(#6B716D,#A3A9A5);--lime:#C6F432;--limesoft:light-dark(#E9F9D0,#24300C);--money:light-dark(#0A7A45,#7EE0A3);--alert:light-dark(#C42B31,#FF8A8E);--alertsoft:light-dark(#FDECEC,#3A1A1B)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.btn{height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.lime{background:var(--lime);color:#0B0D0C;border-color:var(--lime)}
+.btn.danger{color:var(--alert)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.in{height:40px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px;width:100%}
+.in:focus{border-color:var(--ink);outline:none}
+.in.bad{border-color:var(--alert);background:var(--alertsoft)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1440px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.03em;font-size:20px;margin-inline-end:auto}
+.brand small{font-weight:500;letter-spacing:0;color:var(--mute);font-size:14px}
+#bookSel{width:auto;min-width:170px}
+main{max-width:1440px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}#side{position:static!important}}
+.meta{display:grid;grid-template-columns:110px minmax(0,1fr) 160px 160px 140px;gap:10px;align-items:end}
+@media(max-width:760px){.meta{grid-template-columns:1fr 1fr}}
+.hero{background:var(--ink);color:var(--bg);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.hero h1{margin:0;font-size:32px;line-height:1.05;letter-spacing:-.035em}
+.hero p{margin:0;opacity:.7}
+.prog{height:10px;border-radius:999px;background:color-mix(in srgb,var(--bg) 14%,transparent);display:flex;overflow:hidden}
+.prog span{display:block;height:100%}
+.stats{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
+.stats b{font-size:20px;letter-spacing:-.02em;display:block}
+.live{font-size:13px;opacity:.75}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{max-width:260px;margin-inline-start:auto}
+.row{border:1.5px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;display:grid;grid-template-columns:64px minmax(0,1.2fr) minmax(0,2fr) 92px 92px 70px;gap:8px 10px;align-items:end;background:var(--bg)}
+.row.ok{border-color:color-mix(in srgb,var(--lime) 70%,var(--line));background:var(--limesoft)}
+.row.out{opacity:.55}
+.row.sel{outline:2px solid var(--ink)}
+.row .foot{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:760px){.row{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--alertsoft);color:var(--alert)}
+.st{margin-inline-start:auto;display:flex;gap:6px}
+.st button{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.st button[aria-pressed=true].k{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.st button[aria-pressed=true].x{background:var(--s2);border-color:var(--mute)}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);height:40px}
+.chk input{width:18px;height:18px}
+.panel{background:var(--s2);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.view{background:var(--bg);border-radius:18px;height:min(62vh,640px);overflow:auto;display:flex;align-items:flex-start;justify-content:center}
+.view img{display:block}
+.empty{margin:auto;color:var(--mute);text-align:center;padding:24px;font-size:14px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:none;width:64px;height:84px;border-radius:12px;border:2px solid transparent;padding:0;overflow:hidden;background:var(--bg);position:relative}
+.thumbs button[aria-current=true]{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs span{position:absolute;bottom:3px;left:3px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;border-radius:6px;padding:0 5px}
+.zoom{display:flex;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:14px;border:0;background:var(--bg);font-size:20px;font-weight:600}
+dialog{border:0;border-radius:28px;padding:0;max-width:min(720px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(11,13,12,.5)}
+.dlg{padding:22px;display:flex;flex-direction:column;gap:14px}
+.dlg h2{margin:0;font-size:24px;letter-spacing:-.03em}
+.dlg p{margin:0}
+.dlg .mute{color:var(--mute)}
+.dlg ul{margin:0;padding-inline-start:18px}
+.dlg li.err{color:var(--alert)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:12px}
+.opt input{margin-top:4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:600;font-size:14px;z-index:20;max-width:90vw}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#C6F432"/><path d="M40 13V33a12 12 0 0 1-12 12H19" fill="none" stroke="#0B0D0C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 37l-8 8 8 8" fill="none" stroke="#0B0D0C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>dropback <small>Publish a book</small></div>
+    <select id="bookSel" class="in" aria-label="Book"></select>
+    <button class="btn" id="newBook" type="button">New book</button>
+    <button class="btn" id="importBtn" type="button">Import JSON</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <button class="btn" id="openPublished" type="button">Open published</button>
+    <button class="btn" id="settingsBtn" type="button">Where to publish</button>
+    <button class="btn dark" id="publishBtn" type="button">Publish</button>
+  </div>
+</header>
+
+<main>
+<section aria-label="Offers">
+  <div id="noBook" class="hero" hidden>
+    <h1>Start a book</h1>
+    <p>Make a new book and type the offers from the paper one, import a JSON file (from Claude chat or an earlier export), or open a book that is already published to fix it.</p>
+    <div class="acts" style="justify-content:flex-start"><button class="btn lime" type="button" data-click="newBook">New book</button><button class="btn" type="button" data-click="importBtn" style="background:transparent;color:inherit">Import JSON</button></div>
+  </div>
+  <div id="bookArea" hidden>
+    <div class="meta">
+      <label class="f">Book id<input class="in num" id="mId" readonly></label>
+      <label class="f">Title<input class="in" id="mTitle"></label>
+      <label class="f">Valid from<input class="in num" id="mFrom" type="date"></label>
+      <label class="f">Valid to<input class="in num" id="mTo" type="date"></label>
+      <label class="f">Channel<select class="in" id="mChannel"><option value="warehouse">Warehouse</option><option value="online">Online</option></select></label>
+    </div>
+    <div class="hero">
+      <h1 id="heroTitle"></h1>
+      <p id="heroSub"></p>
+      <div class="prog" aria-hidden="true"><span id="pOk" style="background:var(--lime)"></span><span id="pOut" style="background:color-mix(in srgb,var(--bg) 40%,transparent)"></span></div>
+      <div class="stats num" id="stats"></div>
+      <div class="live" id="live"></div>
+    </div>
+    <div class="tools" role="group" aria-label="Filter">
+      <span id="chips" style="display:contents"></span>
+      <input class="in" id="q" type="search" placeholder="Search name or item #" aria-label="Search">
+    </div>
+    <div id="list"></div>
+    <div class="acts" style="justify-content:space-between;margin-top:12px">
+      <button class="btn" id="addOffer" type="button">+ Add an offer</button>
+      <button class="btn danger" id="deleteBook" type="button">Delete this draft</button>
+    </div>
+    <p style="color:var(--mute);font-size:13px">Ctrl + Enter marks the offer you are in as matching the paper and moves to the next one. Drafts and photos stay in this browser until you publish.</p>
+  </div>
+</section>
+
+<aside id="side" style="position:sticky;top:84px" aria-label="Page photos">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="pageTitle">Page photos</h2>
+      <div class="zoom"><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zIn" aria-label="Zoom in">+</button></div></div>
+    <div class="view" id="view"><div class="empty" id="viewEmpty">Add photos of the paper book's pages. Give each offer its page number and the page shows here when you work on it.</div><img id="pageImg" alt="" hidden></div>
+    <div class="thumbs" id="thumbs"></div>
+    <label class="btn lime">Add page photos<input type="file" id="photos" accept="image/*" multiple hidden></label>
+    <p style="margin:0;color:var(--mute);font-size:13px">Photos never leave this browser. Only item numbers, amounts and dates are published.</p>
+  </div>
+</aside>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+import { bookFileText, checkOffersRepo, manifestEntry, manifestFileText, nextManifest, sha256Hex, utf8Decode, utf8Encode, validateManifest } from '../scripts/check.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const sha256 = async (bytes) => sha256Hex(bytes);
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ---------- storage: drafts and photos in IndexedDB, settings in localStorage ---------- */
+const db = await new Promise((ok, fail) => {
+  const r = indexedDB.open('dropback-publish', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('books', { keyPath: 'id' }); r.result.createObjectStore('photos'); r.result.createObjectStore('handles'); };
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => fail(r.error);
+});
+const idb = (store, mode, fn) => new Promise((ok, fail) => {
+  const t = db.transaction(store, mode); const r = fn(t.objectStore(store));
+  t.oncomplete = () => ok(r?.result); t.onerror = () => fail(t.error);
+});
+const saveDraft = () => book && idb('books', 'readwrite', (s) => s.put(structuredClone(book))).catch((e) => toast('Could not save the draft: ' + e.message));
+let saveTimer;
+const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveDraft, 300); };
+
+const SETTINGS = 'dropback-publish-settings';
+const settings = () => ({ target: 'github', repo: '', branch: 'main', ...JSON.parse(localStorage.getItem(SETTINGS) || '{}') });
+const token = () => sessionStorage.getItem('gh-token') || localStorage.getItem('gh-token') || '';
+
+/* ---------- state ---------- */
+let drafts = [], book = null, filter = 'todo', query = '', selKey = null, zoom = 1, curPage = null, pages = {};
+
+/* ---------- offers ---------- */
+const parseItems = (s) => String(s || '').split(/[\s,;/]+/).map((x) => x.trim()).filter(Boolean);
+const money = (raw) => { const n = parseFloat(String(raw ?? '').replace(/[$,\s]/g, '')); return raw === '' || raw == null || isNaN(n) ? null : Math.round(n * 100) / 100; };
+const whole = (raw) => { if (raw == null || raw === '') return null; const m = /\d+/.exec(String(raw)); return m ? +m[0] : null; };
+function problems(o) {
+  const p = [];
+  if (!o.items.length) p.push('No item #');
+  o.items.filter((x) => !/^\d{3,8}$/.test(x)).forEach((x) => p.push(`Item # ${x} is not 3 to 8 digits`));
+  if (!(o.off > 0) && !(o.sale_price > 0)) p.push('No $ off or sale price');
+  if (o.limit != null && !(Number.isInteger(o.limit) && o.limit > 0)) p.push('Limit is not a whole number');
+  if (!String(o.name || '').trim()) p.push('No name');
+  return p;
+}
+const newKey = () => Math.random().toString(36).slice(2, 10);
+const blankOffer = (n, page = null) => ({ key: newKey(), n, page, items: [], name: '', category: '', off: null, sale_price: null, limit: null, online_only: false, status: 'todo' });
+
+/** Accepts a published book, an older export, a bare list of offers, or what Claude returns in chat. */
+function normalise(raw) {
+  const list = Array.isArray(raw) ? raw : raw.offers || [];
+  return list.map((x, i) => ({
+    ...blankOffer(i + 1, x.page ?? null),
+    items: (x.items || x.item_numbers || (x.item ? [x.item] : [])).map((v) => String(v).replace(/\D/g, '')).filter(Boolean),
+    name: String(x.name || ''), category: String(x.category ?? x.cat ?? ''),
+    off: money(x.off), sale_price: money(x.sale_price ?? x.price), limit: whole(x.limit ?? x.limit_qty), online_only: !!x.online_only,
+    // A published book was already checked against paper.
+    status: raw.schema === 1 ? 'ok' : x.status === 'ok' || x.status === 'out' ? x.status : 'todo',
+  }));
+}
+
+/** The book as phones receive it: only offers marked as matching the paper. */
+function toPublished(b) {
+  const kept = b.offers.filter((o) => o.status === 'ok');
+  return {
+    schema: 1, id: b.id, title: b.title.trim() || b.id, valid_from: b.valid_from, valid_to: b.valid_to, region: 'US', channel: b.channel,
+    offers: kept.map((o, i) => ({ id: `${b.id}-${String(i + 1).padStart(3, '0')}`, items: o.items, name: o.name.trim(), category: o.category.trim(), off: o.off, sale_price: o.sale_price, limit: o.limit, online_only: !!o.online_only })),
+  };
+}
+
+/* ---------- render ---------- */
+const counts = () => {
+  const c = { all: book.offers.length, todo: 0, ok: 0, out: 0, nocode: 0, bad: 0 };
+  book.offers.forEach((o) => { c[o.status]++; if (o.status !== 'out' && !o.items.length) c.nocode++; if (o.status !== 'out' && problems(o).length) c.bad++; });
+  return c;
+};
+const FILTERS = [['todo', 'To check'], ['nocode', 'No item #'], ['bad', 'Problems'], ['ok', 'Checked'], ['out', 'Not in book'], ['all', 'All']];
+function shown() {
+  const q = query.toLowerCase();
+  return book.offers.filter((o) => {
+    if (['todo', 'ok', 'out'].includes(filter) && o.status !== filter) return false;
+    if (filter === 'nocode' && (o.items.length || o.status === 'out')) return false;
+    if (filter === 'bad' && (o.status === 'out' || !problems(o).length)) return false;
+    return !q || o.name.toLowerCase().includes(q) || o.items.some((i) => i.includes(q));
+  });
+}
+let liveText = '';
+function renderTop() {
+  $('bookSel').innerHTML = drafts.length ? drafts.map((b) => `<option value="${esc(b.id)}"${b.id === book?.id ? ' selected' : ''}>${esc(b.title || b.id)}</option>`).join('') : '<option>No drafts</option>';
+  $('noBook').hidden = !!book; $('bookArea').hidden = !book;
+  if (!book) return;
+  const c = counts();
+  $('mId').value = book.id; $('mTitle').value = book.title; $('mFrom').value = book.valid_from; $('mTo').value = book.valid_to; $('mChannel').value = book.channel;
+  $('heroTitle').textContent = c.todo ? `${c.todo} of ${c.all} offers still to check` : c.all ? 'Every offer is checked' : 'No offers yet';
+  $('heroSub').textContent = c.todo ? 'Check each offer against the paper book. Only offers marked "Matches paper" are published.' : c.bad ? `${c.bad} checked offers still have a problem.` : c.ok ? 'Ready to publish.' : 'Add the offers from the paper book.';
+  const pct = (n) => (c.all ? (n / c.all) * 100 : 0) + '%';
+  $('pOk').style.width = pct(c.ok); $('pOut').style.width = pct(c.out);
+  $('stats').innerHTML = [['Matches paper', c.ok], ['To check', c.todo], ['Not in book', c.out], ['No item #', c.nocode]].map(([l, n]) => `<span><b>${n}</b>${l}</span>`).join('');
+  $('live').textContent = liveText;
+  $('chips').innerHTML = FILTERS.map(([k, l]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${filter === k}">${l} <span class="num">${k === 'bad' ? c.bad : c[k]}</span></button>`).join('');
+}
+function rowHtml(o) {
+  const p = o.status === 'out' ? [] : problems(o);
+  const v = (x) => (x == null ? '' : esc(x));
+  const badItems = o.status !== 'out' && (!o.items.length || p.some((x) => x.startsWith('Item #')));
+  return `<div class="row ${o.status}${o.key === selKey ? ' sel' : ''}" data-key="${o.key}">
+    <label class="f">Page<input class="in num" data-k="page" inputmode="numeric" value="${v(o.page)}"></label>
+    <label class="f">Item #<input class="in num${badItems ? ' bad' : ''}" data-k="items" inputmode="numeric" value="${esc(o.items.join(', '))}" placeholder="1234567"></label>
+    <label class="f nm">Name<input class="in" data-k="name" value="${v(o.name)}"></label>
+    <label class="f">$ off<input class="in num" data-k="off" inputmode="decimal" value="${v(o.off)}"></label>
+    <label class="f">Sale price<input class="in num" data-k="sale_price" inputmode="decimal" value="${v(o.sale_price)}"></label>
+    <label class="f">Limit<input class="in num" data-k="limit" inputmode="numeric" value="${v(o.limit)}"></label>
+    <div class="foot">
+      <input class="in" data-k="category" value="${v(o.category)}" placeholder="Category" aria-label="Category" style="max-width:220px">
+      <label class="chk"><input type="checkbox" data-k="online_only"${o.online_only ? ' checked' : ''}>Online only</label>
+      ${p.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}
+      <span class="st"><button type="button" class="k" data-st="ok" aria-pressed="${o.status === 'ok'}">Matches paper</button><button type="button" class="x" data-st="out" aria-pressed="${o.status === 'out'}">Not in book</button><button type="button" data-del aria-label="Delete offer" title="Delete">✕</button></span>
+    </div></div>`;
+}
+function renderList() {
+  const s = shown();
+  $('list').innerHTML = s.length ? s.map(rowHtml).join('') : `<p style="color:var(--mute);padding:20px 4px">Nothing here${filter === 'todo' && book.offers.length ? ': every offer has been checked.' : '.'}</p>`;
+}
+/** Redraws a row's state without replacing the field being typed in. */
+function renderRow(o) {
+  const el = $('list').querySelector(`.row[data-key="${o.key}"]`); if (!el) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = rowHtml(o); const nw = tmp.firstElementChild;
+  el.className = nw.className;
+  el.querySelector('.foot .st').replaceWith(nw.querySelector('.foot .st'));
+  el.querySelectorAll('.foot .tag').forEach((t) => t.remove());
+  nw.querySelectorAll('.foot .tag').forEach((t) => el.querySelector('.foot .st').before(t));
+  el.querySelector('[data-k="items"]').className = nw.querySelector('[data-k="items"]').className;
+}
+function renderPhotos() {
+  const nums = Object.keys(pages).map(Number).sort((a, b) => a - b);
+  $('thumbs').innerHTML = nums.map((n) => `<button type="button" data-p="${n}" aria-label="Page ${n}"><img src="${pages[n]}" alt=""><span>${n}</span></button>`).join('');
+  showPage(curPage ?? nums[0] ?? null);
+}
+function showPage(n) {
+  curPage = n;
+  const has = n != null && pages[n];
+  $('pageImg').hidden = !has; $('viewEmpty').hidden = !!has;
+  if (has) { $('pageImg').src = pages[n]; applyZoom(); }
+  else if (n != null) $('viewEmpty').textContent = `No photo for page ${n} yet.`;
+  $('pageTitle').textContent = n != null ? `Page ${n}` : 'Page photos';
+  $('thumbs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', +b.dataset.p === n));
+}
+const applyZoom = () => { $('pageImg').style.width = $('view').clientWidth * zoom + 'px'; };
+const renderAll = () => { renderTop(); if (book) renderList(); renderPhotos(); };
+
+/* ---------- editing ---------- */
+const byKey = (k) => book.offers.find((o) => o.key === k);
+function setField(o, k, raw) {
+  if (k === 'items') o.items = parseItems(raw);
+  else if (k === 'online_only') o.online_only = raw;
+  else if (k === 'off' || k === 'sale_price') o[k] = money(raw);
+  else if (k === 'limit' || k === 'page') o[k] = String(raw).trim() === '' ? null : /^\d+$/.test(String(raw).trim()) ? +raw : String(raw).trim();
+  else o[k] = raw;
+  if (o.status === 'ok' && problems(o).length) o.status = 'todo';
+}
+$('list').addEventListener('input', (e) => {
+  const k = e.target.dataset.k, row = e.target.closest('.row'); if (!k || !row) return;
+  const o = byKey(row.dataset.key); setField(o, k, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
+  saveSoon(); renderRow(o); renderTop();
+  if (k === 'page' && typeof o.page === 'number') showPage(o.page);
+});
+$('list').addEventListener('focusin', (e) => {
+  const row = e.target.closest('.row'); if (!row || row.dataset.key === selKey) return;
+  $('list').querySelector('.row.sel')?.classList.remove('sel'); row.classList.add('sel'); selKey = row.dataset.key;
+  const o = byKey(selKey); if (typeof o.page === 'number') showPage(o.page);
+});
+function setStatus(o, st) {
+  if (st === 'ok' && o.status !== 'ok' && problems(o).length) { toast('Fix it first: ' + problems(o).join(', ')); return false; }
+  o.status = o.status === st ? 'todo' : st; saveDraft(); return true;
+}
+$('list').addEventListener('click', (e) => {
+  const row = e.target.closest('.row'); if (!row) return; const o = byKey(row.dataset.key);
+  const st = e.target.closest('[data-st]')?.dataset.st;
+  if (st && setStatus(o, st)) { renderTop(); if (filter === 'all' || filter === o.status) renderRow(o); else row.remove(); }
+  if (e.target.closest('[data-del]')) ask('Delete this offer?', `"${o.name || 'Untitled'}" is removed from this draft.`, 'Delete', () => { book.offers = book.offers.filter((x) => x !== o); saveDraft(); row.remove(); renderTop(); });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
+  const row = document.activeElement?.closest?.('.row'); if (!row) return; e.preventDefault();
+  const o = byKey(row.dataset.key); if (o.status === 'ok' || !setStatus(o, 'ok')) return;
+  renderTop(); const next = row.nextElementSibling;
+  if (filter === 'todo') row.remove(); else renderRow(o);
+  (filter === 'todo' ? $('list').querySelector('.row') : next)?.querySelector('[data-k="items"]')?.focus();
+});
+$('chips').addEventListener('click', (e) => { const f = e.target.closest('[data-f]')?.dataset.f; if (f) { filter = f; renderTop(); renderList(); } });
+$('q').addEventListener('input', (e) => { query = e.target.value.trim(); renderList(); });
+for (const id of ['mTitle', 'mFrom', 'mTo', 'mChannel']) $(id).addEventListener('change', () => {
+  Object.assign(book, { title: $('mTitle').value, valid_from: $('mFrom').value, valid_to: $('mTo').value, channel: $('mChannel').value }); saveDraft(); renderTop();
+});
+$('bookSel').addEventListener('change', (e) => openDraft(e.target.value));
+$('addOffer').addEventListener('click', () => {
+  const o = blankOffer(Math.max(0, ...book.offers.map((x) => x.n || 0)) + 1, curPage);
+  book.offers.push(o); saveDraft();
+  if (filter !== 'all') filter = 'todo';
+  renderTop(); renderList(); $('list').querySelector(`.row[data-key="${o.key}"] [data-k="items"]`)?.focus();
+});
+$('deleteBook').addEventListener('click', () => ask(`Delete draft ${book.id}?`, 'The draft and its page photos are removed from this browser. A published book stays published.', 'Delete', async () => {
+  await idb('books', 'readwrite', (s) => s.delete(book.id));
+  for (const k of await idb('photos', 'readonly', (s) => s.getAllKeys())) if (String(k).startsWith(book.id + ':')) await idb('photos', 'readwrite', (s) => s.delete(k));
+  await load(); await openDraft(drafts[0]?.id);
+}));
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-click]'); if (t) $(t.dataset.click).click(); });
+
+/* ---------- photos ---------- */
+async function loadPhotos() {
+  Object.values(pages).forEach((u) => URL.revokeObjectURL(u)); pages = {};
+  if (!book) return;
+  const keys = await idb('photos', 'readonly', (s) => s.getAllKeys());
+  for (const k of keys.filter((k) => String(k).startsWith(book.id + ':'))) {
+    const blob = await idb('photos', 'readonly', (s) => s.get(k));
+    if (blob) pages[+String(k).split(':')[1]] = URL.createObjectURL(blob);
+  }
+}
+$('photos').addEventListener('change', async (e) => {
+  if (!book) return toast('Make or open a book first.');
+  let n = Math.max(0, ...Object.keys(pages).map(Number));
+  const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  for (const f of files) { n++; await idb('photos', 'readwrite', (s) => s.put(f, `${book.id}:${n}`)); pages[n] = URL.createObjectURL(f); }
+  e.target.value = ''; curPage = n - files.length + 1; renderPhotos();
+});
+$('thumbs').addEventListener('click', (e) => { const p = e.target.closest('[data-p]'); if (p) showPage(+p.dataset.p); });
+$('zIn').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.25); applyZoom(); });
+$('zOut').addEventListener('click', () => { zoom = Math.max(0.5, zoom / 1.25); applyZoom(); });
+new ResizeObserver(applyZoom).observe($('view'));
+
+/* ---------- dialogs ---------- */
+const dlg = (html) => { $('dlgBody').innerHTML = html; if (!$('dlg').open) $('dlg').showModal(); };
+$('dlg').addEventListener('click', (e) => { if (e.target === $('dlg') || e.target.closest('[data-close]')) $('dlg').close(); });
+function ask(title, text, okLabel, fn) {
+  dlg(`<h2>${esc(title)}</h2><p class="mute">${esc(text)}</p><div class="acts"><button class="btn" data-close type="button">Cancel</button><button class="btn dark" id="askOk" type="button">${esc(okLabel)}</button></div>`);
+  $('askOk').onclick = async () => { const run = fn(); $('dlg').close(); await run; };
+}
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 4500); }
+
+/* ---------- books: new, import, open published ---------- */
+/** Resolves true on the confirm button, false on Cancel, Escape or a click outside. */
+function confirmP(title, text, okLabel) {
+  return new Promise((done) => {
+    const d = $('dlg');
+    const closed = () => { if (!d.open) { d.removeEventListener('close', closed); done(false); } };
+    ask(title, text, okLabel, () => { d.removeEventListener('close', closed); done(true); });
+    d.addEventListener('close', closed);
+  });
+}
+async function addDraft(b, ask_ = true) {
+  if (drafts.some((d) => d.id === b.id) && ask_ && !(await confirmP(`Replace draft ${b.id}?`, 'Your draft of this book is replaced. Page photos stay.', 'Replace'))) return;
+  await idb('books', 'readwrite', (s) => s.put(b));
+  await load(); filter = b.offers.some((o) => o.status === 'todo') ? 'todo' : 'all'; await openDraft(b.id);
+}
+const bookShell = (id, title, from, to, channel = 'warehouse') => ({ id, title: title || id, valid_from: from || '', valid_to: to || '', channel, offers: [] });
+$('newBook').addEventListener('click', () => {
+  dlg(`<h2>New book</h2><p class="mute">An empty book to fill from the paper one. The dates are the ones printed on the book.</p>
+    <div class="meta" style="grid-template-columns:1fr 1fr"><label class="f">Book id (year-month)<input class="in num" id="nbId" placeholder="2027-01"></label><label class="f">Title<input class="in" id="nbTitle" placeholder="January 2027 coupon book"></label>
+    <label class="f">Valid from<input class="in" id="nbFrom" type="date"></label><label class="f">Valid to<input class="in" id="nbTo" type="date"></label></div>
+    <p id="nbErr" style="color:var(--alert)"></p><div class="acts"><button class="btn" data-close type="button">Cancel</button><button class="btn dark" id="nbOk" type="button">Create</button></div>`);
+  $('nbOk').onclick = async () => {
+    const id = $('nbId').value.trim();
+    if (!/^\d{4}-\d{2}$/.test(id)) return ($('nbErr').textContent = 'Use the form 2027-01.');
+    if (drafts.some((b) => b.id === id)) return ($('nbErr').textContent = 'There is already a draft with this id.');
+    $('dlg').close(); await addDraft(bookShell(id, $('nbTitle').value.trim(), $('nbFrom').value, $('nbTo').value), false);
+  };
+});
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let raw; try { raw = JSON.parse(await f.text()); } catch { return toast(`${f.name} is not valid JSON.`); }
+  if (raw && Array.isArray(raw.books)) return toast('That is a manifest. Import a book file, or use "Open published".');
+  let id = String(raw?.id || '').trim();
+  // A bare list of offers (what Claude often returns) goes into the open book.
+  if (!/^\d{4}-\d{2}$/.test(id) && book && (Array.isArray(raw) || Array.isArray(raw?.offers))) {
+    const added = normalise(raw).map((o, i) => ({ ...o, n: Math.max(0, ...book.offers.map((x) => x.n || 0)) + i + 1 }));
+    if (!added.length) return toast('No offers found in that file.');
+    book.offers.push(...added); saveDraft(); filter = 'todo'; renderAll();
+    return toast(`Added ${added.length} offers to ${book.id}.`);
+  }
+  if (!id) return toast('The file needs an "id" like 2027-01 and an "offers" list.');
+  const b = bookShell(id, raw.title, raw.valid_from, raw.valid_to, raw.channel === 'online' ? 'online' : 'warehouse');
+  b.offers = normalise(raw);
+  if (!b.offers.length) return toast('No offers found in that file.');
+  await addDraft(b);
+  toast(`Imported ${b.offers.length} offers into ${id}.`);
+});
+
+/* ---------- where books are published ---------- */
+const gh = {
+  repo: () => settings().repo, branch: () => settings().branch || 'main',
+  async api(path, init = {}) {
+    const r = await fetch(`https://api.github.com/repos/${gh.repo()}${path}`, { ...init, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token()}`, 'X-GitHub-Api-Version': '2022-11-28', ...(init.body ? { 'Content-Type': 'application/json' } : {}) } });
+    if (!r.ok) { const t = await r.text(); throw new Error(r.status === 401 ? 'GitHub did not accept the token.' : r.status === 404 ? `GitHub cannot find ${gh.repo()} (or the token cannot see it).` : `GitHub said ${r.status}: ${t.slice(0, 200)}`); }
+    return r.status === 204 ? null : r.json();
+  },
+  /** Every published file, straight from the branch, so the version is never guessed. */
+  async read() {
+    const ref = await gh.api(`/git/ref/heads/${gh.branch()}`);
+    const commit = await gh.api(`/git/commits/${ref.object.sha}`);
+    const tree = await gh.api(`/git/trees/${commit.tree.sha}?recursive=1`);
+    const blob = async (sha) => { const b = await gh.api(`/git/blobs/${sha}`); return Uint8Array.from(atob(b.content.replace(/\n/g, '')), (c) => c.charCodeAt(0)); };
+    const files = { manifest: null, books: {}, head: ref.object.sha, tree: commit.tree.sha };
+    for (const t of tree.tree) {
+      if (t.path === 'manifest.json') files.manifest = await blob(t.sha);
+      else if (/^books\/[^/]+\.json$/.test(t.path)) files.books[t.path] = await blob(t.sha);
+    }
+    return files;
+  },
+  async write(state, changes, message) {
+    const tree = await gh.api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: state.tree, tree: Object.entries(changes).map(([path, text]) => ({ path, mode: '100644', type: 'blob', content: text })) }) });
+    const commit = await gh.api('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [state.head] }) });
+    await gh.api(`/git/refs/heads/${gh.branch()}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha, force: false }) });
+    return `https://github.com/${gh.repo()}/actions`;
+  },
+  ready: () => (!gh.repo() ? 'Set the GitHub repo in "Where to publish".' : !token() ? 'Add a GitHub token in "Where to publish".' : null),
+};
+const folder = {
+  async handle(write) {
+    const h = await idb('handles', 'readonly', (s) => s.get('offers'));
+    if (!h) throw new Error('Pick the offers folder in "Where to publish".');
+    const mode = { mode: write ? 'readwrite' : 'read' };
+    if ((await h.queryPermission(mode)) !== 'granted' && (await h.requestPermission(mode)) !== 'granted') throw new Error('The browser was not allowed to use that folder.');
+    return h;
+  },
+  async read() {
+    const h = await folder.handle(false);
+    const bytes = async (fh) => new Uint8Array(await (await fh.getFile()).arrayBuffer());
+    const files = { manifest: null, books: {} };
+    try { files.manifest = await bytes(await h.getFileHandle('manifest.json')); } catch {}
+    try { const dir = await h.getDirectoryHandle('books'); for await (const [name, fh] of dir.entries()) if (name.endsWith('.json') && fh.kind === 'file') files.books[`books/${name}`] = await bytes(fh); } catch {}
+    return files;
+  },
+  async write(_state, changes) {
+    const h = await folder.handle(true);
+    for (const [path, text] of Object.entries(changes)) {
+      const parts = path.split('/'); let dir = h;
+      for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: true });
+      const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable(); await w.write(text); await w.close();
+    }
+    return null;
+  },
+  ready: () => (window.showDirectoryPicker ? null : 'This browser cannot write to a folder. Use Chrome or Edge, or publish to GitHub.'),
+};
+const target = () => (settings().target === 'folder' ? folder : gh);
+
+$('settingsBtn').addEventListener('click', async () => {
+  const s = settings(), h = await idb('handles', 'readonly', (st) => st.get('offers'));
+  dlg(`<h2>Where to publish</h2>
+    <label class="opt"><input type="radio" name="tg" value="github"${s.target !== 'folder' ? ' checked' : ''}><span><b>GitHub</b><br><span class="mute">Commits the book and manifest to the offers repo. GitHub then checks the book, puts it online, and tells phones.</span></span></label>
+    <div class="meta" style="grid-template-columns:1fr 120px"><label class="f">Repo (owner/name)<input class="in" id="sRepo" placeholder="albert/dropback-offers" value="${esc(s.repo)}"></label><label class="f">Branch<input class="in" id="sBranch" value="${esc(s.branch)}"></label></div>
+    <label class="f">Token<input class="in" id="sToken" type="password" autocomplete="off" placeholder="${token() ? 'Saved. Type a new one to replace it.' : 'github_pat_…'}"></label>
+    <p class="mute" style="font-size:13px">A fine-grained token with access to this one repo only, and "Contents: Read and write". It stays in this browser.</p>
+    <label class="chk" style="height:auto"><input type="checkbox" id="sRemember"${localStorage.getItem('gh-token') ? ' checked' : ''}>Remember the token on this computer</label>
+    <label class="opt"><input type="radio" name="tg" value="folder"${s.target === 'folder' ? ' checked' : ''}><span><b>A folder on this computer</b><br><span class="mute">Writes the files into your copy of the offers repo, for testing with a local server. Chrome or Edge.</span><br><span class="mute">Folder: ${h ? esc(h.name) : 'none yet'}</span></span></label>
+    <div class="acts" style="justify-content:space-between"><button class="btn" id="sPick" type="button">Pick the folder</button><span style="display:flex;gap:8px"><button class="btn" data-close type="button">Cancel</button><button class="btn dark" id="sSave" type="button">Save</button></span></div>`);
+  $('sPick').onclick = async () => {
+    if (!window.showDirectoryPicker) return toast(folder.ready());
+    try { const d = await showDirectoryPicker({ id: 'dropback-offers', mode: 'readwrite' }); await idb('handles', 'readwrite', (st) => st.put(d, 'offers')); document.querySelector('input[value=folder]').checked = true; toast(`Folder: ${d.name}`); } catch {}
+  };
+  $('sSave').onclick = () => {
+    const t = $('sToken').value.trim(), remember = $('sRemember').checked;
+    localStorage.setItem(SETTINGS, JSON.stringify({ target: document.querySelector('input[name=tg]:checked').value, repo: $('sRepo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$|\/$/g, ''), branch: $('sBranch').value.trim() || 'main' }));
+    const keep = t || token();
+    sessionStorage.removeItem('gh-token'); localStorage.removeItem('gh-token');
+    if (keep) (remember ? localStorage : sessionStorage).setItem('gh-token', keep);
+    $('dlg').close(); toast('Saved.'); refreshLive();
+  };
+});
+
+/** Shows what phones have now, next to the draft. */
+async function refreshLive() {
+  liveText = '';
+  const t = target(); if (t.ready()) { liveText = t.ready(); renderTop(); return; }
+  try {
+    const state = await t.read();
+    const m = state.manifest && validateManifest(JSON.parse(utf8Decode(state.manifest)));
+    const entry = m?.ok && book && m.value.books.find((b) => b.id === book.id);
+    liveText = !m?.ok ? 'Nothing published there yet.' : `Published: manifest version ${m.value.version}, ${m.value.books.length} book(s).` + (book ? (entry ? ` This book is published with ${entry.count ?? '?'} offers.` : ' This book is not published yet.') : '');
+  } catch (e) { liveText = e.message; }
+  renderTop();
+}
+
+$('openPublished').addEventListener('click', async () => {
+  const t = target(); if (t.ready()) return toast(t.ready());
+  let state; try { state = await t.read(); } catch (e) { return toast(e.message); }
+  const ids = Object.keys(state.books).map((p) => p.slice(6, -5)).sort().reverse();
+  if (!ids.length) return toast('No published books there yet.');
+  dlg(`<h2>Open a published book</h2><p class="mute">It opens as a draft with every offer already checked. Fix what you need and publish again.</p>
+    <select class="in" id="opSel">${ids.map((i) => `<option>${esc(i)}</option>`).join('')}</select>
+    <div class="acts"><button class="btn" data-close type="button">Cancel</button><button class="btn dark" id="opOk" type="button">Open</button></div>`);
+  $('opOk').onclick = async () => {
+    const id = $('opSel').value, raw = JSON.parse(utf8Decode(state.books[`books/${id}.json`]));
+    $('dlg').close();
+    const b = bookShell(raw.id, raw.title, raw.valid_from, raw.valid_to, raw.channel); b.offers = normalise(raw);
+    await addDraft(b);
+  };
+});
+
+/* ---------- publish ---------- */
+$('publishBtn').addEventListener('click', async () => {
+  if (!book) return toast('Make or open a book first.');
+  const c = counts(), errs = [];
+  if (!book.valid_from || !book.valid_to) errs.push('Set both dates of the book.');
+  else if (book.valid_from >= book.valid_to) errs.push('"Valid from" must be before "Valid to".');
+  if (c.todo) errs.push(`${c.todo} ${c.todo === 1 ? 'offer is' : 'offers are'} not checked. Mark each one "Matches paper" or "Not in book".`);
+  if (!c.ok) errs.push('No offer is marked "Matches paper".');
+  book.offers.filter((o) => o.status === 'ok' && problems(o).length).forEach((o) => errs.push(`${o.name || 'An offer'}: ${problems(o).join(', ')}`));
+  if (errs.length) return showErrors('Not ready to publish', errs);
+
+  const t = target(); if (t.ready()) return toast(t.ready());
+  dlg('<h2>Checking…</h2><p class="mute">Reading what is published now.</p>');
+  let state; try { state = await t.read(); } catch (e) { return showErrors('Could not read what is published', [e.message]); }
+
+  const out = toPublished(book), text = bookFileText(out), path = `books/${out.id}.json`;
+  let previous = null;
+  if (state.manifest) { const m = validateManifest(JSON.parse(utf8Decode(state.manifest))); if (m.ok) previous = m.value; }
+  const entry = await manifestEntry(out, sha256);
+  if (previous?.books.some((b) => b.id === out.id && b.sha256 === entry.sha256)) return showErrors('Already published', ['This exact book is already what phones get. Nothing to do.'], true);
+  const next = nextManifest(previous, entry), manText = manifestFileText(next);
+  const problemsFound = await checkOffersRepo({ manifest: utf8Encode(manText), books: { ...state.books, [path]: utf8Encode(text) }, previous, sha256 });
+  const errors = problemsFound.filter((p) => !p.warning), warnings = problemsFound.filter((p) => p.warning);
+  const line = (p) => `${p.file} ${p.path} ${p.message}`.replace(/ +/g, ' ');
+  if (errors.length) return showErrors('A phone would refuse this', errors.map(line));
+
+  const where = settings().target === 'folder' ? 'the folder on this computer' : `${esc(gh.repo())} on GitHub`;
+  const old = previous?.books.find((b) => b.id === out.id);
+  dlg(`<h2>Publish ${esc(out.id)}?</h2>
+    <p>${out.offers.length} offers, valid ${esc(out.valid_from)} to ${esc(out.valid_to)}. ${old ? `Replaces the published copy (${old.count ?? '?'} offers).` : 'New book.'} Manifest version ${previous?.version ?? 0} → ${next.version}.</p>
+    <p class="mute">Writes <code>${esc(path)}</code> and <code>manifest.json</code> to ${where}.</p>
+    ${warnings.length ? `<ul>${warnings.map((w) => `<li class="err">${esc(line(w))}</li>`).join('')}</ul>` : ''}
+    <div class="acts"><button class="btn" id="pDl" type="button">Download the two files instead</button><button class="btn" data-close type="button">Cancel</button><button class="btn lime" id="pGo" type="button">Publish</button></div>`);
+  $('pDl').onclick = () => { download(`${out.id}.json`, text); download('manifest.json', manText); };
+  $('pGo').onclick = async () => {
+    $('pGo').disabled = true; $('pGo').textContent = 'Publishing…';
+    try {
+      const link = await t.write(state, { [path]: text, 'manifest.json': manText }, `Publish book ${out.id} (${out.offers.length} offers), manifest v${next.version}`);
+      dlg(`<h2>Published</h2><p>Book ${esc(out.id)} is out as manifest version ${next.version}.</p>
+        <p class="mute">${link ? `GitHub now checks it, puts it online and tells phones. That takes a minute or two: <a href="${esc(link)}" target="_blank" rel="noopener">follow it here</a>.` : 'The files are in the folder. Phones pointed at your local server get it the next time the app checks.'}</p>
+        <div class="acts"><button class="btn dark" data-close type="button">Done</button></div>`);
+      refreshLive();
+    } catch (e) { showErrors('Publishing failed', [e.message, 'Nothing was changed if the error came before the last step. Try again.']); }
+  };
+});
+function showErrors(title, list, plain = false) {
+  dlg(`<h2>${esc(title)}</h2><ul>${list.slice(0, 15).map((x) => `<li class="${plain ? '' : 'err'}">${esc(x)}</li>`).join('')}${list.length > 15 ? `<li>…and ${list.length - 15} more</li>` : ''}</ul><div class="acts"><button class="btn dark" data-close type="button">OK</button></div>`);
+}
+function download(name, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- start ---------- */
+async function load() { drafts = (await idb('books', 'readonly', (s) => s.getAll())) || []; drafts.sort((a, b) => b.id.localeCompare(a.id)); }
+async function openDraft(id) {
+  book = drafts.find((b) => b.id === id) || null; selKey = null; curPage = null; zoom = 1;
+  await loadPhotos(); renderAll(); refreshLive();
+}
+await load();
+await openDraft(drafts[0]?.id);
+</script>
+</body>
+</html>
