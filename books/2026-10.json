@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "2026-10",
+  "title": "TEST book for the October receipts (not real offers)",
+  "valid_from": "2026-10-01",
+  "valid_to": "2026-12-31",
+  "region": "US",
+  "channel": "warehouse",
+  "offers": [
+    {
+      "id": "2026-10-001",
+      "items": [
+        "1390413"
+      ],
+      "name": "TEST cashews",
+      "category": "Test",
+      "off": 3,
+      "sale_price": null,
+      "limit": 2,
+      "online_only": false
+    },
+    {
+      "id": "2026-10-002",
+      "items": [
+        "1025795"
+      ],
+      "name": "TEST eggs 5 dozen",
+      "category": "Test",
+      "off": 1.5,
+      "sale_price": null,
+      "limit": null,
+      "online_only": false
+    },
+    {
+      "id": "2026-10-003",
+      "items": [
+        "1471249"
+      ],
+      "name": "TEST whole milk",
+      "category": "Test",
+      "off": 0.5,
+      "sale_price": null,
+      "limit": null,
+      "online_only": false
+    },
+    {
+      "id": "2026-10-004",
+      "items": [
+        "1652990"
+      ],
+      "name": "TEST flushable wipes",
+      "category": "Test",
+      "off": 4.2,
+      "sale_price": null,
+      "limit": null,
+      "online_only": false
+    },
+    {
+      "id": "2026-10-005",
+      "items": [
+        "3133113"
+      ],
+      "name": "TEST pepper grinder",
+      "category": "Test",
+      "off": 2.5,
+      "sale_price": null,
+      "limit": null,
+      "online_only": false
+    },
+    {
+      "id": "2026-10-006",
+      "items": [
+        "637598"
+      ],
+      "name": "TEST cage free eggs",
+      "category": "Test",
+      "off": null,
+      "sale_price": 2.99,
+      "limit": null,
+      "online_only": false
+    },
+    {
+      "id": "2026-10-007",
+      "items": [
+        "521658"
+      ],
+      "name": "TEST Ferrero (already got it at the register)",
+      "category": "Test",
+      "off": 4.5,
+      "sale_price": null,
+      "limit": null,
+      "online_only": false
+    }
+  ]
+}

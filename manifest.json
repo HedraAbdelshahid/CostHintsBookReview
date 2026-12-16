@@ -1,5 +1,14 @@
 {
   "schema": 1,
-  "version": 1,
-  "books": []
+  "version": 2,
+  "books": [
+    {
+      "id": "2026-10",
+      "url": "books/2026-10.json",
+      "sha256": "8ba0d2c0337ff574518845a1005d1e30385e3b073f12fe8f086852115f27bf7d",
+      "valid_from": "2026-10-01",
+      "valid_to": "2026-12-31",
+      "count": 7
+    }
+  ]
 }
